@@ -1,5 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
-import { DiagramNotFoundError, DomainError, InvalidRelationshipError } from "../domain/errors/domain-errors.js";
+import {
+  DiagramNotFoundError,
+  DomainError,
+  EmailAlreadyInUseError,
+  InvalidCredentialsError,
+  InvalidRelationshipError,
+  UnauthorizedError,
+} from "../domain/errors/domain-errors.js";
 
 /**
  * Converte erros de domínio em respostas HTTP. 422 é usado para violações de
@@ -9,6 +16,21 @@ import { DiagramNotFoundError, DomainError, InvalidRelationshipError } from "../
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof InvalidRelationshipError) {
     res.status(422).json({ errors: err.errors });
+    return;
+  }
+
+  if (err instanceof InvalidCredentialsError) {
+    res.status(401).json({ errors: [{ code: "INVALID_CREDENTIALS", message: err.message }] });
+    return;
+  }
+
+  if (err instanceof EmailAlreadyInUseError) {
+    res.status(409).json({ errors: [{ code: "EMAIL_ALREADY_IN_USE", message: err.message }] });
+    return;
+  }
+
+  if (err instanceof UnauthorizedError) {
+    res.status(401).json({ errors: [{ code: "UNAUTHORIZED", message: err.message }] });
     return;
   }
 

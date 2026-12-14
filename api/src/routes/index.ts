@@ -1,14 +1,19 @@
 import { Router } from "express";
 import { createActorController } from "../controllers/actor.controller.js";
+import { createAuthController } from "../controllers/auth.controller.js";
 import { createDiagramController } from "../controllers/diagram.controller.js";
 import { createRelationshipController } from "../controllers/relationship.controller.js";
 import { createRenderController } from "../controllers/render.controller.js";
 import { createUseCaseController } from "../controllers/use-case.controller.js";
+import { authenticate } from "../middlewares/authenticate.js";
+import { requireDiagramOwner } from "../middlewares/require-diagram-owner.js";
 import { ActorRepository } from "../models/repositories/actor.repository.js";
 import { DiagramRepository } from "../models/repositories/diagram.repository.js";
 import { RelationshipRepository } from "../models/repositories/relationship.repository.js";
 import { UseCaseRepository } from "../models/repositories/use-case.repository.js";
+import { UserRepository } from "../models/repositories/user.repository.js";
 import { ActorService } from "../services/actor.service.js";
+import { AuthService, authConfigFromEnv } from "../services/auth.service.js";
 import { DiagramService } from "../services/diagram.service.js";
 import { RelationshipService } from "../services/relationship.service.js";
 import { RenderingService } from "../services/rendering.service.js";
@@ -19,15 +24,24 @@ export function createApiRouter(): Router {
   const actorRepository = new ActorRepository();
   const useCaseRepository = new UseCaseRepository();
   const relationshipRepository = new RelationshipRepository();
+  const userRepository = new UserRepository();
 
   const diagramService = new DiagramService(diagramRepository);
   const actorService = new ActorService(actorRepository, diagramRepository);
   const useCaseService = new UseCaseService(useCaseRepository, diagramRepository);
   const relationshipService = new RelationshipService(diagramRepository, relationshipRepository);
   const renderingService = new RenderingService(diagramRepository);
+  const authService = new AuthService(userRepository, authConfigFromEnv());
 
   const router = Router();
 
+  router.use("/auth", createAuthController(authService));
+
+  // Tudo abaixo daqui exige um usuário autenticado.
+  router.use("/diagrams", authenticate(authService));
+  // Qualquer rota de um diagrama específico (/diagrams/:id, atores, casos de
+  // uso, relacionamentos, renderização) só vale para o dono do diagrama.
+  router.use("/diagrams/:diagramId", requireDiagramOwner(diagramRepository));
   router.use("/diagrams", createDiagramController(diagramService, renderingService));
   router.use("/diagrams/:diagramId/actors", createActorController(actorService));
   router.use("/diagrams/:diagramId/use-cases", createUseCaseController(useCaseService));

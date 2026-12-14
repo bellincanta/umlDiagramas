@@ -31,3 +31,24 @@ export class DiagramNotFoundError extends DomainError {
     this.name = "DiagramNotFoundError";
   }
 }
+
+export class InvalidCredentialsError extends Error {
+  constructor() {
+    super("E-mail ou senha inválidos.");
+    this.name = "InvalidCredentialsError";
+  }
+}
+
+export class EmailAlreadyInUseError extends Error {
+  constructor() {
+    super("Já existe uma conta com este e-mail.");
+    this.name = "EmailAlreadyInUseError";
+  }
+}
+
+export class UnauthorizedError extends Error {
+  constructor(message = "Autenticação necessária.") {
+    super(message);
+    this.name = "UnauthorizedError";
+  }
+}

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { currentUser } from "../middlewares/authenticate.js";
 import { validateBody } from "../middlewares/validate-body.js";
 import type { DiagramService } from "../services/diagram.service.js";
 import type { RenderingService } from "../services/rendering.service.js";
@@ -8,12 +9,12 @@ export function createDiagramController(diagramService: DiagramService, renderin
   const router = Router();
 
   router.post("/", validateBody(createDiagramSchema), async (req, res) => {
-    const diagram = await diagramService.createDiagram(req.body.title);
+    const diagram = await diagramService.createDiagram(req.body.title, currentUser(res).id);
     res.status(201).json(diagram);
   });
 
   router.get("/", async (_req, res) => {
-    const diagrams = await diagramService.listDiagrams();
+    const diagrams = await diagramService.listDiagrams(currentUser(res).id);
     res.json(diagrams);
   });
 

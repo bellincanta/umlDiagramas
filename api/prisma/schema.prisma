@@ -37,10 +37,14 @@ model Diagram {
   type      DiagramType
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   actors        Actor[]
   useCases      UseCase[]
   relationships Relationship[]
+
+  @@index([ownerId])
 }
 
 model Actor {
@@ -84,4 +88,14 @@ model Relationship {
   @@index([diagramId])
   @@index([sourceType, sourceId])
   @@index([targetType, targetId])
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  diagrams Diagram[]
 }

@@ -6,12 +6,12 @@ import type { DiagramRepository, DiagramSummary } from "../models/repositories/d
 export class DiagramService {
   constructor(private readonly diagramRepository: DiagramRepository) {}
 
-  async createDiagram(title: string): Promise<DiagramSummary> {
-    return this.diagramRepository.create(randomUUID(), title);
+  async createDiagram(title: string, ownerId: string): Promise<DiagramSummary> {
+    return this.diagramRepository.create(randomUUID(), title, ownerId);
   }
 
-  async listDiagrams(): Promise<DiagramSummary[]> {
-    return this.diagramRepository.findSummaries();
+  async listDiagrams(ownerId: string): Promise<DiagramSummary[]> {
+    return this.diagramRepository.findSummariesByOwner(ownerId);
   }
 
   async getDiagramSummary(diagramId: string): Promise<DiagramSummary> {

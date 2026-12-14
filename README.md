@@ -16,8 +16,9 @@ API + front-end para que alunos com deficiência visual criem e gerenciem diagra
 ```bash
 cd api
 npm install
-cp .env.example .env      # ajuste DATABASE_URL para seu banco Postgres/Neon
+cp .env.example .env      # ajuste DATABASE_URL, JWT_SECRET e SEED_USER_*
 npx prisma migrate dev    # aplica o schema no banco
+npm run seed              # cria (ou atualiza a senha de) o usuário SEED_USER_EMAIL
 npm run dev                # http://localhost:3000
 ```
 
@@ -30,6 +31,11 @@ Scripts úteis:
 | `npm test` | Roda os testes (unitários + integração) com Vitest |
 | `npm run test:coverage` | Roda os testes com relatório de cobertura |
 | `npm run prisma:migrate` | Cria/aplica uma nova migration |
+| `npm run seed` | Cria/atualiza o usuário definido em `SEED_USER_*` |
+
+### Autenticação
+
+Todas as rotas `/api/v1/diagrams/**` exigem o header `Authorization: Bearer <token>`. O token (JWT, assinado com `JWT_SECRET` e válido por `JWT_EXPIRES_IN`, padrão `8h`) é obtido em `POST /api/v1/auth/login` ou ao criar uma conta em `POST /api/v1/auth/register` (o front-end tem a tela "Criar conta"). O `npm run seed` continua útil para criar um usuário inicial ou redefinir uma senha. Em produção, defina `JWT_SECRET` nas variáveis de ambiente da Vercel e rode o seed apontando `DATABASE_URL` para o banco de produção.
 
 ### Banco de dados: Postgres (Neon)
 
@@ -65,6 +71,11 @@ Scripts úteis:
 ```bash
 BASE=http://localhost:3000/api/v1
 
+# 0. Fazer login (use o usuário criado por `npm run seed`)
+TOKEN=$(curl -s -X POST $BASE/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"admin@blinduml.dev","password":"troque-esta-senha"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).accessToken')
+alias curl='curl -H "Authorization: Bearer $TOKEN"'
+
 # 1. Criar o diagrama
 DIAGRAM_ID=$(curl -s -X POST $BASE/diagrams -H "Content-Type: application/json" \
   -d '{"title":"Sistema de Pedidos"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).id')
@@ -92,6 +103,10 @@ curl -s $BASE/diagrams/$DIAGRAM_ID/render/mermaid  # sintaxe Mermaid (cole em ht
 ### Endpoints
 
 ```
+POST   /api/v1/auth/register                               { name, email, password } -> { accessToken, user }  (409 se o e-mail já existir)
+POST   /api/v1/auth/login                                  { email, password } -> { accessToken, user }
+GET    /api/v1/auth/me                                     -> usuário autenticado
+
 POST   /api/v1/diagrams                                    { title }
 GET    /api/v1/diagrams
 GET    /api/v1/diagrams/:diagramId
@@ -113,7 +128,7 @@ GET    /api/v1/diagrams/:diagramId/render/json      -> JSON (estrutura completa)
 
 `type` (relacionamento) é um de `ASSOCIATION | GENERALIZATION | INCLUDE | EXTEND`. As regras que determinam quais pares de elementos cada tipo aceita estão documentadas em [docs/uml-rules.md](docs/uml-rules.md).
 
-Erros de violação de regra de UML retornam **422** com `{ "errors": [{ "code": "...", "message": "..." }] }`. Erros de formato de payload retornam **400** no mesmo formato.
+Erros de violação de regra de UML retornam **422** com `{ "errors": [{ "code": "...", "message": "..." }] }`. Erros de formato de payload retornam **400** no mesmo formato. Requisições sem token válido ou login com credenciais erradas retornam **401**.
 
 ## Arquitetura
 

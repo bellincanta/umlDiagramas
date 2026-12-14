@@ -1,11 +1,13 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useCreateDiagramMutation, useDiagramsQuery } from "../api/diagrams";
+import { ApiError } from "../api/http";
 
 export function DiagramListPage() {
   const { data, isLoading, isError } = useDiagramsQuery();
   const createDiagram = useCreateDiagramMutation();
   const [title, setTitle] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const inputId = useId();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -13,8 +15,13 @@ export function DiagramListPage() {
     if (!title.trim()) {
       return;
     }
-    await createDiagram.mutateAsync(title.trim());
-    setTitle("");
+    setError(null);
+    try {
+      await createDiagram.mutateAsync(title.trim());
+      setTitle("");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Não foi possível criar o diagrama.");
+    }
   }
 
   return (
@@ -27,6 +34,7 @@ export function DiagramListPage() {
         <button type="submit" disabled={createDiagram.isPending}>
           Criar diagrama
         </button>
+        {error && <p role="alert">{error}</p>}
       </form>
 
       <h2>Diagramas existentes</h2>

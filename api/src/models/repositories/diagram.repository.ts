@@ -11,17 +11,27 @@ export interface DiagramSummary {
   updatedAt: Date;
 }
 
+const summarySelect = { id: true, title: true, type: true, createdAt: true, updatedAt: true } as const;
+
 export class DiagramRepository {
-  async create(id: string, title: string): Promise<DiagramSummary> {
-    return prisma.diagram.create({ data: { id, title, type: PrismaDiagramType.USE_CASE } });
+  async create(id: string, title: string, ownerId: string): Promise<DiagramSummary> {
+    return prisma.diagram.create({
+      data: { id, title, ownerId, type: PrismaDiagramType.USE_CASE },
+      select: summarySelect,
+    });
   }
 
-  async findSummaries(): Promise<DiagramSummary[]> {
-    return prisma.diagram.findMany({ orderBy: { createdAt: "desc" } });
+  async findSummariesByOwner(ownerId: string): Promise<DiagramSummary[]> {
+    return prisma.diagram.findMany({ where: { ownerId }, orderBy: { createdAt: "desc" }, select: summarySelect });
+  }
+
+  async isOwnedBy(id: string, ownerId: string): Promise<boolean> {
+    const count = await prisma.diagram.count({ where: { id, ownerId } });
+    return count > 0;
   }
 
   async findSummaryById(id: string): Promise<DiagramSummary | null> {
-    return prisma.diagram.findUnique({ where: { id } });
+    return prisma.diagram.findUnique({ where: { id }, select: summarySelect });
   }
 
   async findFullById(id: string): Promise<UseCaseDiagram | null> {

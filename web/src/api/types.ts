@@ -47,3 +47,14 @@ export interface ApiErrorItem {
   message: string;
   path?: string;
 }
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  user: AuthUser;
+}

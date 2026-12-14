@@ -1,28 +1,30 @@
-import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { app, resetDatabase } from "../helpers/test-app.js";
+import { authenticatedAgent, resetDatabase } from "../helpers/test-app.js";
+
+let api: Awaited<ReturnType<typeof authenticatedAgent>>;
 
 beforeEach(async () => {
   await resetDatabase();
+  api = await authenticatedAgent();
 });
 
 async function createDiagramWithElements() {
-  const diagram = await request(app).post("/api/v1/diagrams").send({ title: "Sistema" }).expect(201);
+  const diagram = await api.post("/api/v1/diagrams").send({ title: "Sistema" }).expect(201);
   const diagramId = diagram.body.id as string;
 
-  const actor1 = await request(app)
+  const actor1 = await api
     .post(`/api/v1/diagrams/${diagramId}/actors`)
     .send({ name: "Cliente" })
     .expect(201);
-  const actor2 = await request(app)
+  const actor2 = await api
     .post(`/api/v1/diagrams/${diagramId}/actors`)
     .send({ name: "Administrador" })
     .expect(201);
-  const useCase1 = await request(app)
+  const useCase1 = await api
     .post(`/api/v1/diagrams/${diagramId}/use-cases`)
     .send({ name: "Realizar Pedido" })
     .expect(201);
-  const useCase2 = await request(app)
+  const useCase2 = await api
     .post(`/api/v1/diagrams/${diagramId}/use-cases`)
     .send({ name: "Validar Login" })
     .expect(201);
@@ -34,7 +36,7 @@ describe("Relationship API — catálogo de validação", () => {
   it("rejeita ASSOCIATION entre dois casos de uso (INVALID_PAIR_FOR_ASSOCIATION)", async () => {
     const { diagramId, useCase1, useCase2 } = await createDiagramWithElements();
 
-    const response = await request(app)
+    const response = await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "ASSOCIATION", sourceId: useCase1.id, targetId: useCase2.id })
       .expect(422);
@@ -45,7 +47,7 @@ describe("Relationship API — catálogo de validação", () => {
   it("rejeita GENERALIZATION misturando ator e caso de uso (INVALID_PAIR_FOR_GENERALIZATION)", async () => {
     const { diagramId, actor1, useCase1 } = await createDiagramWithElements();
 
-    const response = await request(app)
+    const response = await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "GENERALIZATION", sourceId: actor1.id, targetId: useCase1.id })
       .expect(422);
@@ -56,7 +58,7 @@ describe("Relationship API — catálogo de validação", () => {
   it("rejeita INCLUDE entre ator e caso de uso (INVALID_PAIR_FOR_INCLUDE)", async () => {
     const { diagramId, actor1, useCase1 } = await createDiagramWithElements();
 
-    const response = await request(app)
+    const response = await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "INCLUDE", sourceId: actor1.id, targetId: useCase1.id })
       .expect(422);
@@ -67,7 +69,7 @@ describe("Relationship API — catálogo de validação", () => {
   it("rejeita EXTEND entre ator e caso de uso (INVALID_PAIR_FOR_EXTEND)", async () => {
     const { diagramId, actor1, useCase1 } = await createDiagramWithElements();
 
-    const response = await request(app)
+    const response = await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "EXTEND", sourceId: actor1.id, targetId: useCase1.id })
       .expect(422);
@@ -78,7 +80,7 @@ describe("Relationship API — catálogo de validação", () => {
   it("rejeita autorrelacionamento (SELF_RELATIONSHIP)", async () => {
     const { diagramId, actor1, useCase1 } = await createDiagramWithElements();
 
-    const response = await request(app)
+    const response = await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "ASSOCIATION", sourceId: actor1.id, targetId: actor1.id })
       .expect(422);
@@ -90,7 +92,7 @@ describe("Relationship API — catálogo de validação", () => {
   it("rejeita relacionamento com elemento inexistente (ELEMENT_NOT_FOUND)", async () => {
     const { diagramId, actor1 } = await createDiagramWithElements();
 
-    const response = await request(app)
+    const response = await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "ASSOCIATION", sourceId: actor1.id, targetId: "00000000-0000-0000-0000-000000000000" })
       .expect(422);
@@ -101,12 +103,12 @@ describe("Relationship API — catálogo de validação", () => {
   it("rejeita relacionamento duplicado (DUPLICATE_RELATIONSHIP)", async () => {
     const { diagramId, actor1, useCase1 } = await createDiagramWithElements();
 
-    await request(app)
+    await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "ASSOCIATION", sourceId: actor1.id, targetId: useCase1.id })
       .expect(201);
 
-    const response = await request(app)
+    const response = await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "ASSOCIATION", sourceId: actor1.id, targetId: useCase1.id })
       .expect(422);
@@ -117,22 +119,22 @@ describe("Relationship API — catálogo de validação", () => {
   it("aceita ASSOCIATION, GENERALIZATION, INCLUDE e EXTEND quando válidos", async () => {
     const { diagramId, actor1, actor2, useCase1, useCase2 } = await createDiagramWithElements();
 
-    await request(app)
+    await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "ASSOCIATION", sourceId: actor1.id, targetId: useCase1.id })
       .expect(201);
 
-    await request(app)
+    await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "GENERALIZATION", sourceId: actor2.id, targetId: actor1.id })
       .expect(201);
 
-    await request(app)
+    await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({ type: "INCLUDE", sourceId: useCase1.id, targetId: useCase2.id })
       .expect(201);
 
-    await request(app)
+    await api
       .post(`/api/v1/diagrams/${diagramId}/relationships`)
       .send({
         type: "EXTEND",
@@ -142,7 +144,7 @@ describe("Relationship API — catálogo de validação", () => {
       })
       .expect(201);
 
-    const detail = await request(app).get(`/api/v1/diagrams/${diagramId}`).expect(200);
+    const detail = await api.get(`/api/v1/diagrams/${diagramId}`).expect(200);
     expect(detail.body.relationships).toHaveLength(4);
   });
 });

@@ -103,6 +103,8 @@ label {
 }
 
 input[type="text"],
+input[type="email"],
+input[type="password"],
 select {
   width: 100%;
   padding: 0.5rem;
@@ -156,4 +158,47 @@ ul.element-list button {
   background: transparent;
   padding: 0.25rem 0.75rem;
   cursor: pointer;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.app-header .button {
+  margin-top: 0;
+}
+
+.login-page {
+  max-width: 24rem;
+  margin: 3rem auto 0;
+}
+
+.field-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.auth-footer {
+  max-width: 24rem;
+  margin: 3rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.auth-footer p {
+  margin: 0;
 }
