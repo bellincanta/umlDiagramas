@@ -1,11 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import {
+  ClassNotFoundError,
   DiagramNotFoundError,
   DomainError,
   EmailAlreadyInUseError,
   InvalidCredentialsError,
   InvalidRelationshipError,
+  UmlRuleViolationError,
   UnauthorizedError,
+  WrongDiagramTypeError,
 } from "../domain/errors/domain-errors.js";
 
 /**
@@ -14,7 +17,7 @@ import {
  * diagrama); 400 é reservado para erros de formato (ver validate-body.ts).
  */
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
-  if (err instanceof InvalidRelationshipError) {
+  if (err instanceof InvalidRelationshipError || err instanceof UmlRuleViolationError) {
     res.status(422).json({ errors: err.errors });
     return;
   }
@@ -36,6 +39,16 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
   if (err instanceof DiagramNotFoundError) {
     res.status(404).json({ errors: [{ code: "DIAGRAM_NOT_FOUND", message: err.message }] });
+    return;
+  }
+
+  if (err instanceof WrongDiagramTypeError) {
+    res.status(400).json({ errors: [{ code: "WRONG_DIAGRAM_TYPE", message: err.message }] });
+    return;
+  }
+
+  if (err instanceof ClassNotFoundError) {
+    res.status(404).json({ errors: [{ code: "CLASS_NOT_FOUND", message: err.message }] });
     return;
   }
 

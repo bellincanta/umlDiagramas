@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { DiagramNotFoundError } from "../domain/errors/domain-errors.js";
+import { DiagramType } from "../domain/diagram.js";
 import { UseCase } from "../domain/usecase/use-case.js";
 import type { DiagramRepository } from "../models/repositories/diagram.repository.js";
 import type { UseCaseRepository } from "../models/repositories/use-case.repository.js";
+import { ensureDiagramType } from "./diagram-type-guard.js";
 
 export class UseCaseService {
   constructor(
@@ -11,10 +12,7 @@ export class UseCaseService {
   ) {}
 
   async addUseCase(diagramId: string, name: string): Promise<UseCase> {
-    const diagramExists = await this.diagramRepository.exists(diagramId);
-    if (!diagramExists) {
-      throw new DiagramNotFoundError(diagramId);
-    }
+    await ensureDiagramType(this.diagramRepository, diagramId, DiagramType.USE_CASE);
 
     const useCase = new UseCase(randomUUID(), name, diagramId);
     await this.useCaseRepository.create(useCase);

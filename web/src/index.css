@@ -169,6 +169,10 @@ ul.element-list button {
   border-bottom: 1px solid var(--border);
 }
 
+.app-header nav {
+  margin-right: auto;
+}
+
 .app-header p {
   margin: 0;
   color: var(--text-muted);
@@ -201,4 +205,91 @@ ul.element-list button {
 
 .auth-footer p {
   margin: 0;
+}
+
+.diagram-menu {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.diagram-menu li {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.diagram-menu h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.diagram-menu p {
+  margin: 0.25rem 0 0;
+}
+
+.diagram-menu-count {
+  color: var(--text-muted);
+}
+
+.diagram-type-label {
+  font-weight: 600;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.checkbox-field label {
+  margin: 0;
+}
+
+.class-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.class-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.class-card-header h4 {
+  margin: 0;
+}
+
+.class-card-header button {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+.class-card > p {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.export-buttons .button {
+  margin-top: 0.5rem;
 }

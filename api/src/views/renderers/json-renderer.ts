@@ -11,6 +11,7 @@ import type { DiagramJsonDto, RelationshipJsonDto } from "../dto/diagram-respons
 export class JsonRenderer implements RelationshipVisitor<RelationshipJsonDto> {
   render(diagram: UseCaseDiagram): DiagramJsonDto {
     return {
+      type: "USE_CASE",
       id: diagram.id,
       title: diagram.title,
       actors: diagram.actors.map((actor) => ({ id: actor.id, name: actor.name })),

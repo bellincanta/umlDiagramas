@@ -97,7 +97,7 @@ curl -s -X POST $BASE/diagrams/$DIAGRAM_ID/relationships -H "Content-Type: appli
 # 4. Ver os três formatos de saída
 curl -s $BASE/diagrams/$DIAGRAM_ID/render/json    # estrutura completa
 curl -s $BASE/diagrams/$DIAGRAM_ID/render/text     # descrição acessível (cole no leitor de tela / fale em voz alta)
-curl -s $BASE/diagrams/$DIAGRAM_ID/render/mermaid  # sintaxe Mermaid (cole em https://mermaid.live para visualizar)
+curl -s $BASE/diagrams/$DIAGRAM_ID/render/svg      # desenho do diagrama em SVG (abra no navegador)
 ```
 
 ### Endpoints
@@ -107,7 +107,7 @@ POST   /api/v1/auth/register                               { name, email, passwo
 POST   /api/v1/auth/login                                  { email, password } -> { accessToken, user }
 GET    /api/v1/auth/me                                     -> usuário autenticado
 
-POST   /api/v1/diagrams                                    { title }
+POST   /api/v1/diagrams                                    { title, type? }   type: USE_CASE (padrão) | CLASS
 GET    /api/v1/diagrams
 GET    /api/v1/diagrams/:diagramId
 DELETE /api/v1/diagrams/:diagramId
@@ -121,12 +121,22 @@ DELETE /api/v1/diagrams/:diagramId/use-cases/:useCaseId
 POST   /api/v1/diagrams/:diagramId/relationships             { type, sourceId, targetId, direction?, condition? }
 DELETE /api/v1/diagrams/:diagramId/relationships/:relationshipId
 
-GET    /api/v1/diagrams/:diagramId/render/mermaid   -> text/plain (sintaxe Mermaid)
+# Diagrama de classes
+POST   /api/v1/diagrams/:diagramId/classes                                   { name, isAbstract? }
+DELETE /api/v1/diagrams/:diagramId/classes/:classId
+POST   /api/v1/diagrams/:diagramId/classes/:classId/attributes               { name, type, visibility? }
+DELETE /api/v1/diagrams/:diagramId/classes/:classId/attributes/:attributeId
+POST   /api/v1/diagrams/:diagramId/classes/:classId/operations               { name, parameters?, returnType?, visibility? }
+DELETE /api/v1/diagrams/:diagramId/classes/:classId/operations/:operationId
+POST   /api/v1/diagrams/:diagramId/class-relationships     { type, sourceId, targetId, name?, sourceMultiplicity?, targetMultiplicity?, navigability? }
+DELETE /api/v1/diagrams/:diagramId/class-relationships/:relationshipId
+
+GET    /api/v1/diagrams/:diagramId/render/svg       -> text/plain (desenho em SVG)
 GET    /api/v1/diagrams/:diagramId/render/text      -> JSON (descrição acessível)
 GET    /api/v1/diagrams/:diagramId/render/json      -> JSON (estrutura completa)
 ```
 
-`type` (relacionamento) é um de `ASSOCIATION | GENERALIZATION | INCLUDE | EXTEND`. As regras que determinam quais pares de elementos cada tipo aceita estão documentadas em [docs/uml-rules.md](docs/uml-rules.md).
+`type` (relacionamento de caso de uso) é um de `ASSOCIATION | GENERALIZATION | INCLUDE | EXTEND`; no diagrama de classes, `ASSOCIATION | AGGREGATION | COMPOSITION | GENERALIZATION`. As rotas de renderização (`render/svg`, `render/text`, `render/json`) e `GET /diagrams/:id` funcionam para os dois tipos e incluem o campo `type` na resposta. As regras que determinam quais pares de elementos cada tipo aceita estão documentadas em [docs/uml-rules.md](docs/uml-rules.md).
 
 Erros de violação de regra de UML retornam **422** com `{ "errors": [{ "code": "...", "message": "..." }] }`. Erros de formato de payload retornam **400** no mesmo formato. Requisições sem token válido ou login com credenciais erradas retornam **401**.
 

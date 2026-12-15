@@ -11,6 +11,7 @@ datasource db {
 
 enum DiagramType {
   USE_CASE
+  CLASS
 }
 
 enum RelationshipKind {
@@ -43,6 +44,9 @@ model Diagram {
   actors        Actor[]
   useCases      UseCase[]
   relationships Relationship[]
+
+  classes            UmlClass[]
+  classRelationships ClassRelationship[]
 
   @@index([ownerId])
 }
@@ -98,4 +102,94 @@ model User {
   createdAt    DateTime @default(now())
 
   diagrams Diagram[]
+}
+
+// ── Diagrama de Classes ──────────────────────────────────────────────────────
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+  PROTECTED
+  PACKAGE
+}
+
+enum ClassRelationshipKind {
+  ASSOCIATION
+  AGGREGATION
+  COMPOSITION
+  GENERALIZATION
+}
+
+enum Navigability {
+  NONE
+  SOURCE_TO_TARGET
+  TARGET_TO_SOURCE
+  BIDIRECTIONAL
+}
+
+model UmlClass {
+  id         String   @id @default(uuid())
+  name       String
+  isAbstract Boolean  @default(false)
+  diagramId  String
+  diagram    Diagram  @relation(fields: [diagramId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  attributes            ClassAttribute[]
+  operations            ClassOperation[]
+  outgoingRelationships ClassRelationship[] @relation("ClassRelationshipSource")
+  incomingRelationships ClassRelationship[] @relation("ClassRelationshipTarget")
+
+  @@unique([diagramId, name])
+  @@index([diagramId])
+}
+
+model ClassAttribute {
+  id         String     @id @default(uuid())
+  classId    String
+  umlClass   UmlClass   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  visibility Visibility
+  name       String
+  type       String
+  createdAt  DateTime   @default(now())
+
+  @@index([classId])
+}
+
+model ClassOperation {
+  id         String     @id @default(uuid())
+  classId    String
+  umlClass   UmlClass   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  visibility Visibility
+  name       String
+  parameters String     @default("")
+  returnType String     @default("")
+  createdAt  DateTime   @default(now())
+
+  @@index([classId])
+}
+
+// Diferente do Relationship de casos de uso, aqui origem e destino são sempre
+// classes, então há FK real: remover uma classe remove seus relacionamentos.
+model ClassRelationship {
+  id        String                @id @default(uuid())
+  diagramId String
+  diagram   Diagram               @relation(fields: [diagramId], references: [id], onDelete: Cascade)
+  kind      ClassRelationshipKind
+
+  sourceId String
+  source   UmlClass @relation("ClassRelationshipSource", fields: [sourceId], references: [id], onDelete: Cascade)
+  targetId String
+  target   UmlClass @relation("ClassRelationshipTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  name               String?
+  sourceMultiplicity String?
+  targetMultiplicity String?
+  navigability       Navigability?
+
+  createdAt DateTime @default(now())
+
+  @@index([diagramId])
+  @@index([sourceId])
+  @@index([targetId])
 }

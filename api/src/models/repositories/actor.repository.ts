@@ -8,7 +8,11 @@ export class ActorRepository {
     });
   }
 
+  /** Remove o ator e os relacionamentos dele (que não têm FK para cascatear). */
   async delete(diagramId: string, actorId: string): Promise<void> {
-    await prisma.actor.delete({ where: { id: actorId, diagramId } });
+    await prisma.$transaction([
+      prisma.relationship.deleteMany({ where: { diagramId, OR: [{ sourceId: actorId }, { targetId: actorId }] } }),
+      prisma.actor.delete({ where: { id: actorId, diagramId } }),
+    ]);
   }
 }

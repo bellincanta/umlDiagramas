@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
 export function AppHeader() {
@@ -5,6 +6,9 @@ export function AppHeader() {
 
   return (
     <header className="app-header">
+      <nav aria-label="Navegação principal">
+        <Link to="/">Menu de diagramas</Link>
+      </nav>
       <p>
         Conectado como <strong>{user?.name}</strong>
       </p>

@@ -20,6 +20,7 @@ export class AccessibleTextRenderer implements RelationshipVisitor<string> {
     const relationships = diagram.relationships.map((relationship) => relationship.accept(this));
 
     return {
+      type: "USE_CASE",
       title: diagram.title,
       actors,
       useCases,

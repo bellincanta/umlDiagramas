@@ -9,6 +9,10 @@ export const app: Express = createApp();
 export const TEST_USER = { name: "Usuário de Teste", email: "teste@blinduml.dev", password: "senha-de-teste" };
 
 export async function resetDatabase(): Promise<void> {
+  await prisma.classRelationship.deleteMany();
+  await prisma.classAttribute.deleteMany();
+  await prisma.classOperation.deleteMany();
+  await prisma.umlClass.deleteMany();
   await prisma.relationship.deleteMany();
   await prisma.useCase.deleteMany();
   await prisma.actor.deleteMany();

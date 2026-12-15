@@ -10,6 +10,7 @@ export interface RelationshipJsonDto {
 }
 
 export interface DiagramJsonDto {
+  type: "USE_CASE";
   id: string;
   title: string;
   actors: { id: string; name: string }[];

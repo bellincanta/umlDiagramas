@@ -25,6 +25,35 @@ export class InvalidRelationshipError extends Error {
   }
 }
 
+/**
+ * Violação de uma regra de UML que não é de relacionamento (ex.: nome de
+ * classe repetido, identificador com espaço). Responde 422, como
+ * InvalidRelationshipError.
+ */
+export class UmlRuleViolationError extends Error {
+  readonly errors: ValidationError[];
+
+  constructor(errors: ValidationError[]) {
+    super(errors.map((error) => error.message).join("; "));
+    this.name = "UmlRuleViolationError";
+    this.errors = errors;
+  }
+}
+
+export class WrongDiagramTypeError extends DomainError {
+  constructor(expected: string) {
+    super(`Esta operação só vale para diagramas ${expected}.`);
+    this.name = "WrongDiagramTypeError";
+  }
+}
+
+export class ClassNotFoundError extends DomainError {
+  constructor(classId: string) {
+    super(`Classe "${classId}" não foi encontrada neste diagrama.`);
+    this.name = "ClassNotFoundError";
+  }
+}
+
 export class DiagramNotFoundError extends DomainError {
   constructor(diagramId: string) {
     super(`Diagrama "${diagramId}" não foi encontrado.`);

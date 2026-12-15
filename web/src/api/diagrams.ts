@@ -1,13 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./http";
-import type { DiagramDetail, DiagramSummary } from "./types";
+import type { DiagramDetail, DiagramSummary, DiagramType } from "./types";
 
 function listDiagrams(): Promise<DiagramSummary[]> {
   return apiFetch("/diagrams");
 }
 
-function createDiagramRequest(title: string): Promise<DiagramSummary> {
-  return apiFetch("/diagrams", { method: "POST", body: JSON.stringify({ title }) });
+export interface CreateDiagramPayload {
+  title: string;
+  type: DiagramType;
+}
+
+function createDiagramRequest(payload: CreateDiagramPayload): Promise<DiagramSummary> {
+  return apiFetch("/diagrams", { method: "POST", body: JSON.stringify(payload) });
 }
 
 function getDiagram(diagramId: string): Promise<DiagramDetail> {

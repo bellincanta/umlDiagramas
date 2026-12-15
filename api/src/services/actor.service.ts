@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { DiagramNotFoundError } from "../domain/errors/domain-errors.js";
+import { DiagramType } from "../domain/diagram.js";
 import { Actor } from "../domain/usecase/actor.js";
 import type { ActorRepository } from "../models/repositories/actor.repository.js";
 import type { DiagramRepository } from "../models/repositories/diagram.repository.js";
+import { ensureDiagramType } from "./diagram-type-guard.js";
 
 export class ActorService {
   constructor(
@@ -11,10 +12,7 @@ export class ActorService {
   ) {}
 
   async addActor(diagramId: string, name: string): Promise<Actor> {
-    const diagramExists = await this.diagramRepository.exists(diagramId);
-    if (!diagramExists) {
-      throw new DiagramNotFoundError(diagramId);
-    }
+    await ensureDiagramType(this.diagramRepository, diagramId, DiagramType.USE_CASE);
 
     const actor = new Actor(randomUUID(), name, diagramId);
     await this.actorRepository.create(actor);

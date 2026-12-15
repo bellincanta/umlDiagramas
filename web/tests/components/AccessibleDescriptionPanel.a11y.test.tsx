@@ -74,3 +74,35 @@ describe("AccessibleDescriptionPanel", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/não foi possível carregar/i);
   });
 });
+
+describe("AccessibleDescriptionPanel — diagrama de classes", () => {
+  it("lista cada classe com título próprio, membros e relacionamentos", async () => {
+    useAccessibleTextQuery.mockReturnValue({
+      data: {
+        type: "CLASS",
+        title: "Loja",
+        classes: [
+          {
+            name: "Pedido",
+            summary: 'Classe "Pedido".',
+            attributes: ["total: atributo privado do tipo double. Notação UML: - total : double"],
+            operations: [],
+          },
+        ],
+        relationships: ['Composição: "Pedido" (todo) é composto por "ItemPedido" (parte).'],
+        plainText: "...",
+      },
+      isLoading: false,
+      isError: false,
+    });
+
+    const { container } = render(<AccessibleDescriptionPanel diagramId="d1" />);
+
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Diagrama de Classes: Loja");
+    expect(screen.getByRole("heading", { level: 4 })).toHaveTextContent('Classe "Pedido".');
+    expect(screen.getByRole("list", { name: /atributos \(1\)/i })).toHaveTextContent("- total : double");
+    expect(screen.getByText("Nenhum método.")).toBeInTheDocument();
+    expect(screen.getByText(/Composição:/)).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

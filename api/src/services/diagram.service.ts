@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { DiagramType } from "../domain/diagram.js";
 import { DiagramNotFoundError } from "../domain/errors/domain-errors.js";
 import type { UseCaseDiagram } from "../domain/usecase/use-case-diagram.js";
 import type { DiagramRepository, DiagramSummary } from "../models/repositories/diagram.repository.js";
@@ -6,8 +7,8 @@ import type { DiagramRepository, DiagramSummary } from "../models/repositories/d
 export class DiagramService {
   constructor(private readonly diagramRepository: DiagramRepository) {}
 
-  async createDiagram(title: string, ownerId: string): Promise<DiagramSummary> {
-    return this.diagramRepository.create(randomUUID(), title, ownerId);
+  async createDiagram(title: string, ownerId: string, type: DiagramType): Promise<DiagramSummary> {
+    return this.diagramRepository.create(randomUUID(), title, ownerId, type);
   }
 
   async listDiagrams(ownerId: string): Promise<DiagramSummary[]> {

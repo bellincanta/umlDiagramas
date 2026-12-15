@@ -1,4 +1,5 @@
 import { DiagramType as PrismaDiagramType } from "../../generated/prisma/client.js";
+import { DiagramType } from "../../domain/diagram.js";
 import type { UseCaseDiagram } from "../../domain/usecase/use-case-diagram.js";
 import { toDomainUseCaseDiagram } from "../mappers/diagram.mapper.js";
 import { prisma } from "../prisma/client.js";
@@ -11,12 +12,17 @@ export interface DiagramSummary {
   updatedAt: Date;
 }
 
+const TYPE_TO_PRISMA: Record<DiagramType, PrismaDiagramType> = {
+  [DiagramType.USE_CASE]: PrismaDiagramType.USE_CASE,
+  [DiagramType.CLASS]: PrismaDiagramType.CLASS,
+};
+
 const summarySelect = { id: true, title: true, type: true, createdAt: true, updatedAt: true } as const;
 
 export class DiagramRepository {
-  async create(id: string, title: string, ownerId: string): Promise<DiagramSummary> {
+  async create(id: string, title: string, ownerId: string, type: DiagramType): Promise<DiagramSummary> {
     return prisma.diagram.create({
-      data: { id, title, ownerId, type: PrismaDiagramType.USE_CASE },
+      data: { id, title, ownerId, type: TYPE_TO_PRISMA[type] },
       select: summarySelect,
     });
   }
@@ -43,6 +49,11 @@ export class DiagramRepository {
       return null;
     }
     return toDomainUseCaseDiagram(record);
+  }
+
+  async findTypeById(id: string): Promise<DiagramType | null> {
+    const record = await prisma.diagram.findUnique({ where: { id }, select: { type: true } });
+    return record ? (record.type as DiagramType) : null;
   }
 
   async exists(id: string): Promise<boolean> {

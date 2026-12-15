@@ -9,7 +9,7 @@ export function createDiagramController(diagramService: DiagramService, renderin
   const router = Router();
 
   router.post("/", validateBody(createDiagramSchema), async (req, res) => {
-    const diagram = await diagramService.createDiagram(req.body.title, currentUser(res).id);
+    const diagram = await diagramService.createDiagram(req.body.title, currentUser(res).id, req.body.type);
     res.status(201).json(diagram);
   });
 

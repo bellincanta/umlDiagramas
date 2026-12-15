@@ -3,6 +3,7 @@ import { AuthProvider } from "./auth/AuthContext";
 import { AppHeader } from "./components/AppHeader";
 import { DiagramEditorPage } from "./pages/DiagramEditorPage";
 import { DiagramListPage } from "./pages/DiagramListPage";
+import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
@@ -27,7 +28,9 @@ export function App() {
                 </>
               }
             >
-              <Route path="/" element={<DiagramListPage />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/use-case-diagrams" element={<DiagramListPage type="USE_CASE" />} />
+              <Route path="/class-diagrams" element={<DiagramListPage type="CLASS" />} />
               <Route path="/diagrams/:diagramId" element={<DiagramEditorPage />} />
             </Route>
           </Route>

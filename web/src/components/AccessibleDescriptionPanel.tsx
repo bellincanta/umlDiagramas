@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { useAccessibleTextQuery } from "../api/render";
+import type { AccessibleClass, ClassAccessibleDescription, UseCaseAccessibleDescription } from "../api/types";
 
 interface AccessibleDescriptionPanelProps {
   diagramId: string;
@@ -20,6 +22,10 @@ export function AccessibleDescriptionPanel({ diagramId }: AccessibleDescriptionP
     return <p role="alert">Não foi possível carregar a descrição do diagrama.</p>;
   }
 
+  return data.type === "CLASS" ? <ClassDescription data={data} /> : <UseCaseDescription data={data} />;
+}
+
+function UseCaseDescription({ data }: { data: UseCaseAccessibleDescription }) {
   return (
     <section aria-label="Descrição acessível do diagrama">
       <h2>Diagrama de Casos de Uso: {data.title}</h2>
@@ -59,5 +65,63 @@ export function AccessibleDescriptionPanel({ diagramId }: AccessibleDescriptionP
         </ol>
       )}
     </section>
+  );
+}
+
+function ClassDescription({ data }: { data: ClassAccessibleDescription }) {
+  return (
+    <section aria-label="Descrição acessível do diagrama">
+      <h2>Diagrama de Classes: {data.title}</h2>
+
+      <h3>Classes ({data.classes.length})</h3>
+      {data.classes.length === 0 ? (
+        <p>Nenhuma classe cadastrada.</p>
+      ) : (
+        data.classes.map((umlClass, index) => <ClassDescriptionItem key={`${index}-${umlClass.name}`} umlClass={umlClass} />)
+      )}
+
+      <h3>Relacionamentos ({data.relationships.length})</h3>
+      {data.relationships.length === 0 ? (
+        <p>Nenhum relacionamento cadastrado.</p>
+      ) : (
+        <ol>
+          {data.relationships.map((sentence, index) => (
+            <li key={`${index}-${sentence}`}>{sentence}</li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+/** Cada classe tem um título de nível 4, para o aluno pular de classe em classe. */
+function ClassDescriptionItem({ umlClass }: { umlClass: AccessibleClass }) {
+  const attributesId = useId();
+  const operationsId = useId();
+
+  return (
+    <>
+      <h4>{umlClass.summary}</h4>
+      <p id={attributesId}>Atributos ({umlClass.attributes.length})</p>
+      {umlClass.attributes.length === 0 ? (
+        <p>Nenhum atributo.</p>
+      ) : (
+        <ul aria-labelledby={attributesId}>
+          {umlClass.attributes.map((sentence, index) => (
+            <li key={`${index}-${sentence}`}>{sentence}</li>
+          ))}
+        </ul>
+      )}
+      <p id={operationsId}>Métodos ({umlClass.operations.length})</p>
+      {umlClass.operations.length === 0 ? (
+        <p>Nenhum método.</p>
+      ) : (
+        <ul aria-labelledby={operationsId}>
+          {umlClass.operations.map((sentence, index) => (
+            <li key={`${index}-${sentence}`}>{sentence}</li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

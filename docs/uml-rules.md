@@ -1,4 +1,8 @@
-# Regras de relacionamento — Diagrama de Caso de Uso
+# Regras de UML implementadas
+
+O sistema oferece dois tipos de diagrama: **casos de uso** e **classes**. As regras de cada um estão abaixo.
+
+# Diagrama de Caso de Uso
 
 Referência rápida das regras de UML implementadas pelo `RelationshipRuleEngine` (`api/src/domain/relationship/relationship-rule-engine.ts`). Toda tentativa de criar um relacionamento que viole uma destas regras é rejeitada pela API com **HTTP 422** e um código de erro.
 
@@ -48,3 +52,45 @@ Referência rápida das regras de UML implementadas pelo `RelationshipRuleEngine
 | `INVALID_PAIR_FOR_INCLUDE` | Inclusão fora do par Caso de Uso↔Caso de Uso. |
 | `INVALID_PAIR_FOR_EXTEND` | Extensão fora do par Caso de Uso↔Caso de Uso. |
 | `DUPLICATE_RELATIONSHIP` | Já existe um relacionamento do mesmo tipo entre exatamente o mesmo par de elementos. |
+
+# Diagrama de Classes
+
+Regras implementadas pelo `ClassRelationshipRuleEngine` (`api/src/domain/classdiagram/relationship/class-relationship-rule-engine.ts`) e pelas classes de domínio em `api/src/domain/classdiagram/`. Violações retornam **HTTP 422** com um código de erro.
+
+## Classes, atributos e métodos
+
+- Classe: nome, e opcionalmente **abstrata** (desenhada com nome em itálico e `{abstract}`).
+- Atributo: `visibilidade nome : Tipo` — ex.: `- placa : String`. Visibilidade padrão: **privada**.
+- Método: `visibilidade nome(parâmetros) : TipoRetorno` — ex.: `+ acelerar(km: int) : void`. Visibilidade padrão: **pública**. Sem tipo de retorno (construtores), a notação omite o `: Tipo`.
+- Visibilidades: `+` pública, `-` privada, `#` protegida, `~` pacote.
+- Nomes de classe, atributo e método são identificadores: letras (acentuadas inclusive), números, `_` e `$`, sem espaços e sem começar com número.
+- Não pode haver duas classes com o mesmo nome no diagrama (sem diferenciar maiúsculas), nem dois atributos com o mesmo nome na mesma classe. Métodos com o mesmo nome são permitidos (sobrecarga).
+
+## Relacionamentos
+
+| Relacionamento | Origem (`sourceId`) | Destino (`targetId`) | Nome / multiplicidade | Pode ligar a classe a ela mesma? |
+|---|---|---|:---:|:---:|
+| **Associação** | primeira classe | segunda classe | ✅ | ✅ (reflexiva) |
+| **Agregação** (◇) | todo | parte | ✅ | ❌ |
+| **Composição** (◆) | todo | parte | ✅ | ❌ |
+| **Generalização** (▷) | subclasse | superclasse | ❌ | ❌ |
+
+- `sourceMultiplicity` fica junto à classe de origem; `targetMultiplicity`, junto à de destino. Lê-se do lado oposto: em *Estante 1 — \* Livro*, "uma Estante guarda muitos Livros".
+- Multiplicidades aceitas: `1`, `0..1`, `*`, `0..*`, `1..*`, faixas como `2..7`, valores como `3` e listas como `2, 4`.
+- **Navegabilidade** (só associação): `NONE` (sem seta), `SOURCE_TO_TARGET`, `TARGET_TO_SOURCE` ou `BIDIRECTIONAL`.
+- Duas associações entre as mesmas classes são válidas se tiverem nomes diferentes (ex.: Pessoa *mora em* Cidade e Pessoa *nasceu em* Cidade).
+
+## Códigos de erro
+
+| Código de erro | Quando ocorre |
+|---|---|
+| `INVALID_IDENTIFIER` | Nome de classe, atributo ou método com espaço ou começando com número. |
+| `DUPLICATE_CLASS_NAME` | Já existe uma classe com esse nome no diagrama. |
+| `DUPLICATE_ATTRIBUTE` | A classe já tem um atributo com esse nome. |
+| `SELF_RELATIONSHIP` | Agregação, composição ou generalização de uma classe com ela mesma. |
+| `INVALID_MULTIPLICITY` | Multiplicidade fora do formato (ex.: `muitos`, `7..2`, `0`). |
+| `COMPOSITE_MULTIPLICITY` | Composição com multiplicidade maior que 1 no lado do todo — a parte pertence a um único todo por vez. |
+| `GENERALIZATION_CYCLE` | A herança criaria um ciclo (ex.: A herda de B e B herdaria de A, direta ou indiretamente). |
+| `DUPLICATE_RELATIONSHIP` | Já existe um relacionamento do mesmo tipo, entre as mesmas classes e com o mesmo nome. |
+| `ELEMENT_NOT_FOUND` / `CROSS_DIAGRAM` | Classe inexistente ou de outro diagrama. |
+| `WRONG_DIAGRAM_TYPE` (400) | Operação de um tipo de diagrama usada em outro (ex.: adicionar ator a um diagrama de classes). |

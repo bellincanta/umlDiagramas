@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { DiagramType } from "../domain/diagram.js";
 import type { DiagramElement } from "../domain/diagram-element.js";
 import { DiagramNotFoundError, InvalidRelationshipError } from "../domain/errors/domain-errors.js";
 import { AssociationDirection, AssociationRelationship } from "../domain/relationship/association-relationship.js";
@@ -9,6 +10,7 @@ import { Relationship, RelationshipKind } from "../domain/relationship/relations
 import { RelationshipRuleEngine } from "../domain/relationship/relationship-rule-engine.js";
 import type { DiagramRepository } from "../models/repositories/diagram.repository.js";
 import type { RelationshipRepository } from "../models/repositories/relationship.repository.js";
+import { ensureDiagramType } from "./diagram-type-guard.js";
 
 export interface CreateRelationshipInput {
   kind: RelationshipKind;
@@ -27,6 +29,7 @@ export class RelationshipService {
   ) {}
 
   async addRelationship(diagramId: string, input: CreateRelationshipInput): Promise<Relationship> {
+    await ensureDiagramType(this.diagramRepository, diagramId, DiagramType.USE_CASE);
     const diagram = await this.diagramRepository.findFullById(diagramId);
     if (!diagram) {
       throw new DiagramNotFoundError(diagramId);

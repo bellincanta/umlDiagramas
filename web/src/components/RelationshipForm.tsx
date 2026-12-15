@@ -2,11 +2,11 @@ import { useId, useState, type FormEvent } from "react";
 import { useLiveAnnouncer } from "../accessibility/LiveAnnouncerContext";
 import { ApiError } from "../api/http";
 import { useCreateRelationshipMutation } from "../api/relationships";
-import type { AssociationDirection, DiagramDetail, RelationshipKind } from "../api/types";
+import type { AssociationDirection, RelationshipKind, UseCaseDiagramDetail } from "../api/types";
 
 interface RelationshipFormProps {
   diagramId: string;
-  diagram: DiagramDetail;
+  diagram: UseCaseDiagramDetail;
 }
 
 const RELATIONSHIP_LABELS: Record<RelationshipKind, string> = {
